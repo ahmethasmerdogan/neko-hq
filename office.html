@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEKO HQ</title>
+<style>
+  :root{--ink:#efe7d6;--ink2:#c9bfab;--ink3:#8f8676}
+  *{box-sizing:border-box}
+  body{margin:0;background:#181511;color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px}
+  .app{width:100%;max-width:860px}
+  .bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+  .name{font-size:14px;font-weight:600;letter-spacing:1px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#7a7264}
+  .dot.on{background:#54c47a;box-shadow:0 0 8px rgba(84,196,122,.6)}
+  .meter{display:flex;gap:3px}
+  .meter i{width:10px;height:10px;border-radius:2px;background:#3a352d;display:block}
+  .meter i.on{background:#e0a23a}
+  .head{font-size:13px;color:var(--ink2)}
+  .stage{position:relative;border-radius:12px;overflow:hidden;border:1px solid #2c271f;box-shadow:0 12px 34px rgba(0,0,0,.4)}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#e8d9bf}
+  .ov{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+  .nk-name{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:600;color:#3a2c1a;
+    background:rgba(255,255,255,.86);padding:0 5px;border-radius:7px;white-space:nowrap;
+    box-shadow:0 1px 0 rgba(0,0,0,.14)}
+  .foot{margin-top:10px;font-size:12px;color:var(--ink3);line-height:1.5}
+  .foot b{color:var(--ink2);font-weight:600}
+</style></head>
+<body>
+<div class="app">
+  <div class="bar">
+    <span class="name" id="hqname">🐾 NEKO HQ</span>
+    <span class="dot" id="hqdot" title="Claude CLI bağlantısı"></span>
+    <span class="meter" id="hqm"></span>
+    <span class="head" id="hqh">bağlantı bekleniyor…</span>
+  </div>
+  <div class="stage">
+    <canvas id="hqc" width="320" height="192"></canvas>
+    <div class="ov" id="hqov"></div>
+  </div>
+  <div class="foot">
+    <b>Warp'ta</b> bir panede <b>claude</b> çalıştır, soru sor — her ajan bir kedi olarak gelir,
+    çalışınca yazar, sessizlikte uyur. Yeşil nokta = canlı bağlantı, gri = demo.
+    İsimleri/kürkleri <b>~/.neko-hq/config.json</b>'dan değiştirebilirsin.
+  </div>
+</div>
+<script src="/engine.js"></script>
+<script>
+(function(){
+  var LIVE={office:'NEKO HQ', headline:'bağlanıyor…', prompt:0, agents:[]};
+  var connected=false, fails=0;
+  function poll(){
+    fetch('/state',{cache:'no-store'}).then(function(r){return r.json();}).then(function(s){
+      connected=true; fails=0;
+      LIVE.office=s.office||'NEKO HQ'; LIVE.headline=s.headline||''; LIVE.prompt=s.prompt?1:0; LIVE.agents=s.agents||[];
+    }).catch(function(){ fails++; if(fails>3) connected=false; });
+  }
+  setInterval(poll,700); poll();
+
+  // demo fallback (sunucuya bağlı değilken)
+  var DFURS=[
+   {F:'#f0a64b',d:'#d4842f',l:'#ffc878',B:'#fce3c2',I:'#f3a9bb',N:'#e07a92',iris:'#caa24a',s:'#d4842f'},
+   {F:'#9aa3b2',d:'#7c8698',l:'#bcc4d2',B:'#e6ebf2',I:'#f3a9bb',N:'#d97f96',iris:'#6fae9a',s:'#7c8698'},
+   {F:'#3a3e48',d:'#272b34',l:'#565b6b',B:'#f1f2f4',I:'#e79aa8',N:'#d97f96',iris:'#6cae6a',s:null},
+   {F:'#efe6d3',d:'#d6ccb4',l:'#fbf6ea',B:'#fffaf0',I:'#f3a9bb',N:'#e07a92',iris:'#caa24a',s:'#d6ccb4'},
+   {F:'#e8c88f',d:'#c79a55',l:'#f7e2b0',B:'#fff7ea',I:'#f3a9bb',N:'#e07a92',iris:'#7faf6a',s:'#9a6b3a'},
+   {F:'#33343c',d:'#23242b',l:'#4e4f5a',B:'#caccd4',I:'#e79aa8',N:'#d97f96',iris:'#9bd06a',s:null}
+  ];
+  var DNAMES=['Pamuk','Zeytin','Boncuk','Şanslı','Mırnav','Duman','Tarçın','Karamel'];
+  var DSC=[{d:3,n:0,p:0},{d:2,n:1,p:1},{d:3,n:3,p:0},{d:3,n:5,p:0},{d:3.5,n:8,p:0},{d:3,n:2,p:0}];
+  var DTOT=DSC.reduce(function(s,e){return s+e.d;},0);
+  var DTOOLS=['Edit','Bash','WebSearch','Read','Write'];
+  function dpick(sec){var a=sec%DTOT,acc=0,i;for(i=0;i<DSC.length;i++){acc+=DSC[i].d;if(a<acc)return DSC[i];}return DSC[0];}
+  function demo(now){
+    var sec=now/1000, sc=dpick(sec), n=sc.n, ag=[], i;
+    for(i=0;i<n;i++){
+      var idle=(Math.floor(sec/1.3+i)%5===0);
+      var tool=DTOOLS[(i+Math.floor(sec/1.7))%DTOOLS.length];
+      ag.push({name:DNAMES[i], fur:DFURS[i%DFURS.length], busy:idle?0:(3+(i%3)), tool:idle?null:tool});
+    }
+    var head=n===0?'kafe sakin — kediler uyukluyor':((sc.p?'yeni görev! · ':'')+n+' kedi');
+    return {agents:ag, prompt:sc.p, headline:head};
+  }
+
+  function getState(now){
+    var st;
+    if(connected){ st={office:LIVE.office, headline:LIVE.headline, prompt:LIVE.prompt, agents:LIVE.agents}; }
+    else { var d=demo(now); st={office:'NEKO HQ', headline:d.headline+' · demo', prompt:d.prompt, agents:d.agents}; }
+    var ob=0,act=0,i; for(i=0;i<st.agents.length;i++){ var b=st.agents[i].busy||0; if(b>ob)ob=b; if(b>0)act++; }
+    var nm=document.getElementById('hqname'); var nt='🐾 '+(st.office||'NEKO HQ'); if(nm&&nm.textContent!==nt)nm.textContent=nt;
+    var m=document.getElementById('hqm'); if(m){var bs='',j;for(j=0;j<5;j++)bs+='<i class="'+(j<ob?'on':'')+'"></i>';if(m.innerHTML!==bs)m.innerHTML=bs;}
+    var hh=document.getElementById('hqh'); var ht=st.headline||(act+' kedi çalışıyor'); if(hh&&hh.textContent!==ht)hh.textContent=ht;
+    var dt=document.getElementById('hqdot'); var cls='dot'+(connected?' on':''); if(dt&&dt.className!==cls)dt.className=cls;
+    return st;
+  }
+
+  if(window.NEKO){ NEKO.start(document.getElementById('hqc'), document.getElementById('hqov'), getState); }
+})();
+</script>
+</body></html>

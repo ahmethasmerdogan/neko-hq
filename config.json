@@ -1,0 +1,13 @@
+{
+  "office_name": "NEKO HQ",
+  "max_cats": 8,
+  "names": ["Pamuk", "Zeytin", "Boncuk", "Şanslı", "Mırnav", "Duman", "Tarçın", "Karamel"],
+  "furs": [
+    {"F": "#f0a64b", "d": "#d4842f", "l": "#ffc878", "B": "#fce3c2", "I": "#f3a9bb", "N": "#e07a92", "iris": "#caa24a", "s": "#d4842f"},
+    {"F": "#9aa3b2", "d": "#7c8698", "l": "#bcc4d2", "B": "#e6ebf2", "I": "#f3a9bb", "N": "#d97f96", "iris": "#6fae9a", "s": "#7c8698"},
+    {"F": "#3a3e48", "d": "#272b34", "l": "#565b6b", "B": "#f1f2f4", "I": "#e79aa8", "N": "#d97f96", "iris": "#6cae6a", "s": null},
+    {"F": "#efe6d3", "d": "#d6ccb4", "l": "#fbf6ea", "B": "#fffaf0", "I": "#f3a9bb", "N": "#e07a92", "iris": "#caa24a", "s": "#d6ccb4"},
+    {"F": "#e8c88f", "d": "#c79a55", "l": "#f7e2b0", "B": "#fff7ea", "I": "#f3a9bb", "N": "#e07a92", "iris": "#7faf6a", "s": "#9a6b3a"},
+    {"F": "#33343c", "d": "#23242b", "l": "#4e4f5a", "B": "#caccd4", "I": "#e79aa8", "N": "#d97f96", "iris": "#9bd06a", "s": null}
+  ]
+}
